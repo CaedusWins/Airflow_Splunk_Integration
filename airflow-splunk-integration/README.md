@@ -58,22 +58,39 @@ airflow-splunk-integration
    ```
 
 5. **Start the Services**:
-   Use Docker Compose to start the services defined in `docker-compose.yml`.
+   Create your `.env` first (see Environment Variables below), then start
+   the services defined in `docker-compose.yml` from the `docker` directory.
    ```bash
-   docker-compose up
+   docker compose --env-file ../.env up
    ```
+   Compose stops with an error naming the missing variable if `.env` isn't
+   passed or is incomplete.
 
 6. **Access the Airflow Web Interface**:
    Open your web browser and go to `http://localhost:8080` to access the Airflow web interface. You can monitor the execution of the DAG from here.
 
 ## Environment Variables
 
-The `.env` file contains sensitive information and configuration settings. Make sure to update the following variables:
+Secrets live only in `.env`, which git ignores. Create it from the template
+and fill in every `change-me` value (the template shows a one-line command
+to generate each one):
 
+```bash
+cp .env.example .env
 ```
-DATABASE_URL=your_database_url
-SPLUNK_HEC_TOKEN=your_splunk_hec_token
-```
+
+| Variable | Used by |
+| --- | --- |
+| `DATABASE_URL` | host scripts |
+| `SPLUNK_HEC_URL` | host scripts |
+| `SPLUNK_HEC_TOKEN` | host scripts, Airflow, Splunk |
+| `SPLUNK_PASSWORD` | Splunk admin login |
+| `AIRFLOW__CORE__FERNET_KEY` | Airflow (encrypts stored connections) |
+| `AIRFLOW__WEBSERVER__SECRET_KEY` | Airflow web sessions |
+
+If you change the Fernet key or Splunk password after the stack has run
+once, reset the old data volumes with `docker compose --env-file ../.env down -v`
+(this deletes the local database and Splunk data).
 
 ## Key Files Overview
 
