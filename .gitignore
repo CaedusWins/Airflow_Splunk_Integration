@@ -1,0 +1,8 @@
+# Local secrets: copy airflow-splunk-integration/.env.example to .env and fill it in
+.env
+.env.*
+!.env.example
+
+# Python bytecode
+__pycache__/
+*.pyc
